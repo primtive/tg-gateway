@@ -11,6 +11,11 @@ import (
 func main() {
 	target, _ := url.Parse("https://api.telegram.org")
 	proxy := httputil.NewSingleHostReverseProxy(target)
+	origDirector := proxy.Director
+	proxy.Director = func(r *http.Request) {
+		origDirector(r)
+		r.Host = target.Host
+	}
 
 	port := os.Getenv("PORT")
 	if port == "" {
